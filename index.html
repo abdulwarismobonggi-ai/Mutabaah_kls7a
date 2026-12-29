@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mutabaah Siswa — MTsN 3 Kab. Gorontalo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f4f7f5; }
+    .font-arabic { font-family: 'Amiri', serif; line-height: 2.2; }
+    .tab-active { background-color: #059669 !important; color: #fff !important; border-color: #059669 !important; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+    .filter-active { background-color: #059669 !important; color: #fff !important; border-color: #059669 !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-card { box-shadow: none !important; border: 3px solid #d97706 !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- LAYAR LOGIN SEDERHANA (CUKUP NAMA) -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-100">
+      <div class="bg-emerald-700 p-6 text-center text-white">
+        <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl">🕌</div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Mutabaah Siswa</h1>
+        <p class="text-emerald-100 text-xs mt-1">MTs Negeri 3 Kabupaten Gorontalo</p>
+      </div>
+      <form id="loginForm" class="p-6 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+          <input id="inputNama" type="text" required placeholder="Ketik nama lengkap kamu..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+            <input id="inputKelas" type="text" value="7A"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">WA Wali Kelas (Opsional)</label>
+            <input id="inputWaWali" type="tel" placeholder="62812xxxxxxx"
+              class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm" />
+          </div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-0.5">
+          <p><strong>Wali Kelas:</strong> Abdul Waris Mobonggi, S.Pd.I</p>
+          <p><strong>Kepala MTsN:</strong> Hj. Doly Hanani, M.Pd.I</p>
+        </div>
+        <button type="submit"
+          class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/30 transition">
+          Masuk ke Aplikasi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appScreen" class="hidden min-h-screen pb-24">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white shadow-md no-print">
+      <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🕌</span>
+            <h1 class="font-bold text-lg leading-tight">Mutabaah Siswa</h1>
+          </div>
+          <p id="headerUser" class="text-xs text-emerald-100 mt-0.5">-</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-white/15 backdrop-blur-sm px-3.5 py-1.5 rounded-xl text-right">
+            <p class="text-[10px] uppercase tracking-wider text-emerald-100 font-semibold">Total Poin</p>
+            <p id="headerPoints" class="text-lg font-extrabold text-amber-300 leading-none">0</p>
+          </div>
+          <button onclick="logout()" class="text-xs bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg font-semibold transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigasi Tab -->
+    <nav class="max-w-5xl mx-auto px-4 mt-4 no-print">
+      <div class="flex gap-2 overflow-x-auto pb-2">
+        <button onclick="switchTab('sholat')" id="tab-sholat" class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">
+          Sholat & Poin
+        </button>
+        <button onclick="switchTab('kegiatan')" id="tab-kegiatan" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">
+          Kegiatan Harian
+        </button>
+        <button onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">
+          Rekap & Apresiasi
+        </button>
+        <button onclick="switchTab('doa')" id="tab-doa" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">
+          Doa Harian
+        </button>
+        <button onclick="switchTab('kisah')" id="tab-kisah" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 transition">
+          Kisah Nabi & Wali
+        </button>
+      </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 mt-4">
+      <!-- TAB 1: SHOLAT 5 WAKTU -->
+      <section id="panel-sholat" class="space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-800">Jurnal Sholat 5 Waktu</h2>
+            <p class="text-xs text-slate-500">Berjamaah: +20 poin • Sendiri: +10 poin • Bukti Foto: +5 poin</p>
+          </div>
+          <input id="selectedDate" type="date" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+
+        <div id="sholatList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-emerald-900">Kirim ke Wali Kelas (Abdul Waris Mobonggi, S.Pd.I)</p>
+            <p class="text-xs text-emerald-700">Laporan harian dan poin otomatis terformat. Foto bisa dilampirkan manual di WA.</p>
+          </div>
+          <button onclick="kirimWaliKelas('harian')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition">
+            Kirim ke WA Wali Kelas
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: KEGIATAN HARIAN -->
+      <section id="panel-kegiatan" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-slate-800">Kegiatan Positif di Rumah</h2>
+          <p class="text-xs text-slate-500">Setiap kegiatan yang diselesaikan bernilai <strong>+5 poin</strong>.</p>
+          <div id="kegiatanList" class="mt-4 space-y-2"></div>
+          <div class="mt-4 flex gap-2">
+            <input id="newKegiatanInput" type="text" placeholder="Tambah kegiatan lain..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button onclick="addKegiatan()" class="px-4 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-xl hover:bg-emerald-700">Tambah</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REKAP MINGGUAN/BULANAN & APRESIASI -->
+      <section id="panel-rekap" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div>
+            <h2 class="font-bold text-slate-800">Rekapan & Apresiasi Kepala MTsN</h2>
+            <p class="text-xs text-slate-500">Pilih periode untuk melihat capaian dan membuka Piagam Digital.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setRekapPeriod('minggu')" id="btn-minggu" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white">Mingguan (7 Hari)</button>
+            <button onclick="setRekapPeriod('bulan')" id="btn-bulan" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700">Bulanan (30 Hari)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
+            <p class="text-xs text-slate-500 font-semibold">Total Sholat</p>
+            <p id="statSholat" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
+            <p class="text-xs text-slate-500 font-semibold">Berjamaah</p>
+            <p id="statJamaah" class="text-2xl font-extrabold text-teal-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-center">
+            <p class="text-xs text-slate-500 font-semibold">Kegiatan</p>
+            <p id="statKegiatan" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm text-center bg-amber-50/40">
+            <p class="text-xs text-amber-800 font-semibold">Poin Periode</p>
+            <p id="statPoin" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Piagam Apresiasi Kepala Madrasah -->
+        <div class="print-card bg-gradient-to-br from-amber-50 via-white to-emerald-50 border-4 border-amber-500 rounded-3xl p-6 md:p-8 shadow-lg text-center relative overflow-hidden">
+          <p class="text-xs font-bold uppercase tracking-[0.25em] text-amber-700">Piagam Apresiasi Ibadah</p>
+          <h3 class="text-2xl md:text-3xl font-extrabold text-emerald-900 mt-2">Bintang Mutabaah Madrasah</h3>
+          <p class="text-xs text-slate-500 mt-1">MTs Negeri 3 Kabupaten Gorontalo</p>
+          <p class="text-sm text-slate-600 mt-3">Diberikan dengan bangga kepada:</p>
+          <p id="certName" class="text-2xl font-extrabold text-slate-900 mt-1 border-b-2 border-amber-400 inline-block px-6 pb-1">-</p>
+          <p id="certKelas" class="text-sm font-semibold text-slate-600 mt-1">Kelas -</p>
+
+          <div id="certBadge" class="inline-flex items-center gap-2 mt-4 px-5 py-2 rounded-full bg-amber-500 text-white font-bold text-sm shadow">
+            <span>🏅</span> <span id="certRank">Peserta Aktif</span>
+          </div>
+
+          <p class="text-xs md:text-sm text-slate-600 max-w-lg mx-auto mt-4 leading-relaxed">
+            Atas kedisiplinan dalam melaksanakan sholat 5 waktu, kegiatan positif di rumah, serta pelaporan mutabaah periode <span id="certPeriod" class="font-bold">Mingguan</span>.
+          </p>
+
+          <div class="mt-8 flex justify-around items-end text-xs md:text-sm gap-4">
+            <div>
+              <p class="text-slate-500">Wali Kelas</p>
+              <p class="font-serif italic text-emerald-800 text-lg mt-2 mb-1">Ttd. Digital</p>
+              <p class="font-bold text-slate-900 border-t border-slate-400 pt-1 px-3">Abdul Waris Mobonggi, S.Pd.I</p>
+            </div>
+            <div>
+              <p class="text-slate-500">Mengetahui, Kepala MTsN</p>
+              <p class="font-serif italic text-emerald-800 text-lg mt-2 mb-1">Ttd. Digital</p>
+              <p class="font-bold text-slate-900 border-t border-slate-400 pt-1 px-3">Hj. Doly Hanani, M.Pd.I</p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
+            <button onclick="kirimWaliKelas('rekap')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition">
+              Kirim Rekap WA
+            </button>
+            <button onclick="window.print()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold rounded-xl transition">
+              Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DOA HARIAN -->
+      <section id="panel-doa" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="font-bold text-slate-800 mb-3">Kumpulan Doa Harian</h2>
+          <input id="searchDoa" type="text" placeholder="Cari doa..." class="w-full px-4 py-2 rounded-xl border border-slate-300 text-sm mb-4 outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div id="doaList" class="space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: KISAH PARA NABI, WALI ALLAH & SUMBER HIKMAH -->
+      <section id="panel-kisah" class="hidden space-y-5">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 items-center justify-between">
+          <input id="searchKisah" type="text" placeholder="Cari kisah nabi, wali Allah, atau hikmah..."
+            class="w-full md:w-80 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          <div class="flex flex-wrap gap-2 w-full md:w-auto">
+            <button onclick="setKisahFilter('semua')" id="kbtn-semua" class="kfilter-btn filter-active px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 transition">Semua</button>
+            <button onclick="setKisahFilter('nabi')" id="kbtn-nabi" class="kfilter-btn px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 transition">Kisah Para Nabi</button>
+            <button onclick="setKisahFilter('wali')" id="kbtn-wali" class="kfilter-btn px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 transition">Wali Allah & Walisongo</button>
+          </div>
+        </div>
+
+        <div id="kisahContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-base font-extrabold text-emerald-900">Tautan Sumber Bacaan Hikmah</h2>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Referensi eksternal untuk membaca artikel islami, tafsir, dan kisah teladan lebih lengkap:</p>
+          <div id="linksContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const WALI_KELAS = 'Abdul Waris Mobonggi, S.Pd.I';
+    const KEPALA_MTSN = 'Hj. Doly Hanani, M.Pd.I';
+    const SHOLAT_NAMES = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+    const DEFAULT_KEGIATAN = [
+      'Membaca Al-Qur\'an / Iqro',
+      'Membantu Orang Tua di Rumah',
+      'Belajar & Mengerjakan Tugas',
+      'Merapikan Kamar Tidur',
+      'Berinfak / Sedekah Harian'
+    ];
+
+    const DOA_DATA = [
+      { judul: 'Doa Sebelum Belajar', arab: 'رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا', latin: 'Robbi zidnii \'ilman warzuqnii fahmaa', arti: 'Ya Allah, tambahkanlah aku ilmu dan berikanlah aku karunia untuk dapat memahaminya.' },
+      { judul: 'Doa Kedua Orang Tua', arab: 'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا', latin: 'Robbighfirlii waliwaalidayya warhamhumaa kamaa robbayaanii shoghiiroo', arti: 'Ya Tuhanku, ampunilah dosaku dan dosa kedua orang tuaku, sayangilah mereka sebagaimana mereka menyayangiku di waktu kecil.' },
+      { judul: 'Doa Sebelum Makan', arab: 'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ', latin: 'Allahumma baarik lanaa fiimaa rozaqtanaa wa qinaa \'adzaaban naar', arti: 'Ya Allah, berkahilah kami dalam rezeki yang telah Engkau berikan kepada kami dan peliharalah kami dari siksa api neraka.' },
+      { judul: 'Doa Sesudah Makan', arab: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِينَ', latin: 'Alhamdulillahilladzii ath\'amanaa wa saqoonaa wa ja\'alanaa minal muslimiin', arti: 'Segala puji bagi Allah yang telah memberi kami makan dan minum serta menjadikan kami termasuk golongan orang-orang muslim.' },
+      { judul: 'Doa Sebelum Tidur', arab: 'بِسْمِكَ اللَّهُمَّ أَحْيَا وَبِسْمِكَ أَمُوتُ', latin: 'Bismika allahumma ahyaa wa bismika amuut', arti: 'Dengan nama-Mu ya Allah aku hidup dan dengan nama-Mu aku mati.' }
+    ];
+
+    const DATA_KISAH = [
+      { kategori: 'nabi', nama: 'Nabi Adam AS', judul: 'Taubat dan Keteladanan Pertama', ringkasan: 'Nabi Adam AS adalah manusia pertama yang diciptakan Allah SWT. Saat melakukan kekhilafan di surga, beliau segera memohon ampun dengan penuh kerendahan hati.', hikmah: 'Mengakui kesalahan dan segera bertaubat adalah ciri kemuliaan seorang hamba.' },
+      { kategori: 'nabi', nama: 'Nabi Ibrahim AS', judul: 'Keteguhan Iman & Keikhlasan', ringkasan: 'Nabi Ibrahim AS diuji dengan berbagai cobaan berat, termasuk perintah berqurban dan menghadapi raja zalim. Namun beliau tetap teguh bertauhid kepada Allah SWT.', hikmah: 'Keikhlasan dan tawakal kepada Allah akan selalu membuka jalan keluar dari setiap ujian.' },
+      { kategori: 'nabi', nama: 'Nabi Yusuf AS', judul: 'Kesabaran yang Berbuah Kemuliaan', ringkasan: 'Meski sempat dibuang ke dalam sumur oleh saudara-saudaranya dan dipenjara tanpa salah, Nabi Yusuf AS tetap bersabar dan menjaga akhlaknya hingga akhirnya dipercaya menjadi bendahara Mesir.', hikmah: 'Kesabaran, kejujuran, dan sikap pemaaf akan mengangkat derajat seseorang.' },
+      { kategori: 'nabi', nama: 'Nabi Muhammad SAW', judul: 'Al-Amin & Rahmat bagi Semesta Alam', ringkasan: 'Rasulullah SAW terkenal sejak muda dengan sifat jujur dan amanah sehingga dijuluki Al-Amin. Beliau menyebarkan Islam dengan kasih sayang, akhlak mulia, dan kesabaran.', hikmah: 'Meneladani akhlak Rasulullah dalam kejujuran, sholat, dan kasih sayang kepada sesama.' },
+      { kategori: 'wali', nama: 'Sunan Kalijaga', judul: 'Dakwah Lewat Budaya & Seni', ringkasan: 'Salah satu tokoh Walisongo yang berdakwah dengan pendekatan kearifan lokal di tanah Jawa, termasuk menggunakan wayang dan tembang seperti "Lir-Ilir".', hikmah: 'Menyampaikan kebaikan perlu dilakukan dengan cara yang bijak, lembut, dan mudah diterima masyarakat.' },
+      { kategori: 'wali', nama: 'Sunan Bonang', judul: 'Kelembutan Hati & Ketekunan Ilmu', ringkasan: 'Putra Sunan Ampel yang dikenal sangat alim dan menggunakan instrumen musik bonang untuk menarik minat masyarakat mendengarkan nasihat agama.', hikmah: 'Ilmu yang bermanfaat disertai akhlak lembut mampu menyentuh hati siapa saja.' },
+      { kategori: 'wali', nama: 'Sunan Ampel', judul: 'Falsafah Moh Limo', ringkasan: 'Pendiri pesantren di Surabaya yang mengajarkan falsafah "Moh Limo" (tidak mau berjudi, mabuk, mencuri, mengisap candu, dan berzina) untuk memperbaiki moral masyarakat.', hikmah: 'Menjaga diri dari perbuatan tercela adalah fondasi utama membangun pribadi yang kuat.' },
+      { kategori: 'wali', nama: 'Syekh Abdul Qadir Al-Jailani', judul: 'Kejujuran yang Meluluhkan Penyamun', ringkasan: 'Sejak kecil beliau berpegang teguh pada pesan ibunya untuk selalu berkata jujur. Bahkan saat kafilahnya dirampok, kejujurannya membuat pemimpin penyamun bertaubat.', hikmah: 'Kejujuran adalah cahaya yang dapat menyelamatkan diri sendiri dan menginspirasi orang lain.' }
+    ];
+
+    const SUMBER_HIKMAH = [
+      { nama: 'NU Online (Khazanah & Kisah)', deskripsi: 'Kumpulan kisah teladan, doa, dan artikel hikmah keislaman.', url: 'https://www.nu.or.id/hikmah' },
+      { nama: 'Quran Kemenag RI', deskripsi: 'Teks Al-Qur\'an, terjemahan, dan tafsir resmi Kemenag.', url: 'https://quran.kemenag.go.id/' },
+      { nama: 'Rumaysho (Artikel Ibadah & Akhlak)', deskripsi: 'Pembahasan fiqih ibadah harian, doa, dan kisah shahih.', url: 'https://rumaysho.com/' },
+      { nama: 'Islami.co', deskripsi: 'Bacaan ringan sejarah Islam, kisah nabi, dan hikmah harian.', url: 'https://islami.co/' },
+      { nama: 'Muhammadiyah.or.id (Khazanah)', deskripsi: 'Artikel pemikiran Islam, akhlak, dan tuntunan ibadah.', url: 'https://muhammadiyah.or.id/' },
+      { nama: 'Bincang Syariah', deskripsi: 'Tanya jawab fiqih ringan, doa-doa, dan kisah para wali.', url: 'https://bincangsyariah.com/' }
+    ];
+
+    let currentUser = null;
+    let currentPeriod = 'minggu';
+    let activeKisahFilter = 'semua';
+    let appData = {};
+
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    function init() {
+      const savedUser = localStorage.getItem('mutabaah_user_v2');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        showApp();
+      }
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        currentUser = {
+          nama: document.getElementById('inputNama').value.trim(),
+          kelas: document.getElementById('inputKelas').value.trim() || '7A',
+          waWali: document.getElementById('inputWaWali').value.trim()
+        };
+        localStorage.setItem('mutabaah_user_v2', JSON.stringify(currentUser));
+        showApp();
+      });
+
+      document.getElementById('selectedDate').value = todayStr();
+      document.getElementById('selectedDate').addEventListener('change', renderSholatAndKegiatan);
+      document.getElementById('searchDoa').addEventListener('input', renderDoa);
+      document.getElementById('searchKisah').addEventListener('input', renderKisah);
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('headerUser').textContent = `${currentUser.nama} • Kelas ${currentUser.kelas}`;
+      loadData();
+      renderSholatAndKegiatan();
+      renderDoa();
+      renderKisah();
+      renderLinks();
+      updateTotals();
+    }
+
+    function logout() {
+      localStorage.removeItem('mutabaah_user_v2');
+      location.reload();
+    }
+
+    function storageKey() {
+      return 'mutabaah_data_v2_' + currentUser.nama.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(storageKey());
+      appData = raw ? JSON.parse(raw) : { records: {}, customKegiatan: [...DEFAULT_KEGIATAN] };
+    }
+
+    function saveData() {
+      localStorage.setItem(storageKey(), JSON.stringify(appData));
+      updateTotals();
+    }
+
+    function getDayRecord(date) {
+      if (!appData.records[date]) {
+        appData.records[date] = { sholat: {}, kegiatan: {} };
+      }
+      return appData.records[date];
+    }
+
+    function calcDayPoints(rec) {
+      let pts = 0;
+      SHOLAT_NAMES.forEach(s => {
+        const item = rec.sholat[s];
+        if (item && item.done) {
+          pts += item.mode === 'berjamaah' ? 20 : 10;
+          if (item.photo) pts += 5;
+        }
+      });
+      Object.values(rec.kegiatan || {}).forEach(v => { if (v) pts += 5; });
+      return pts;
+    }
+
+    function updateTotals() {
+      let total = 0;
+      Object.values(appData.records).forEach(r => total += calcDayPoints(r));
+      document.getElementById('headerPoints').textContent = total;
+      renderRekap();
+    }
+
+    function renderSholatAndKegiatan() {
+      const date = document.getElementById('selectedDate').value;
+      const rec = getDayRecord(date);
+
+      document.getElementById('sholatList').innerHTML = SHOLAT_NAMES.map(name => {
+        const item = rec.sholat[name] || { done: false, mode: 'sendiri', photo: null };
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${item.done ? 'border-emerald-400' : 'border-slate-200'} space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleSholat('${name}', this.checked)" class="w-5 h-5 accent-emerald-600 rounded" />
+                <span class="font-bold text-slate-800">${name}</span>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${item.done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                ${item.done ? (item.mode === 'berjamaah' ? '+20' : '+10') + (item.photo ? ' +5' : '') + ' Poin' : 'Belum'}
+              </span>
+            </div>
+            <div class="flex gap-2 text-xs">
+              <button onclick="setSholatMode('${name}', 'berjamaah')" class="flex-1 py-1.5 rounded-lg font-semibold border ${item.mode === 'berjamaah' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                Berjamaah (+20)
+              </button>
+              <button onclick="setSholatMode('${name}', 'sendiri')" class="flex-1 py-1.5 rounded-lg font-semibold border ${item.mode === 'sendiri' ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                Sendiri (+10)
+              </button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bukti Foto Tempat Sholat (+5 Poin)</label>
+              <input type="file" accept="image/*" capture="environment" onchange="uploadPhoto('${name}', this)" class="text-xs w-full" />
+              ${item.photo ? `<img src="${item.photo}" class="mt-2 h-28 w-full object-cover rounded-xl border border-slate-200" />` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('kegiatanList').innerHTML = appData.customKegiatan.map((k, idx) => {
+        const checked = !!rec.kegiatan[k];
+        return `
+          <label class="flex items-center justify-between p-3 rounded-xl border ${checked ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200'} cursor-pointer">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleKegiatan(${idx}, this.checked)" class="w-4 h-4 accent-emerald-600" />
+              <span class="text-sm font-medium ${checked ? 'text-emerald-900' : 'text-slate-700'}">${k}</span>
+            </div>
+            <span class="text-xs font-bold text-emerald-600">+5 Poin</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleSholat(name, done) {
+      const rec = getDayRecord(document.getElementById('selectedDate').value);
+      rec.sholat[name] = { ...(rec.sholat[name] || { mode: 'sendiri', photo: null }), done };
+      saveData();
+      renderSholatAndKegiatan();
+    }
+
+    function setSholatMode(name, mode) {
+      const rec = getDayRecord(document.getElementById('selectedDate').value);
+      rec.sholat[name] = { ...(rec.sholat[name] || { done: true, photo: null }), mode, done: true };
+      saveData();
+      renderSholatAndKegiatan();
+    }
+
+    function uploadPhoto(name, input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.65);
+          const rec = getDayRecord(document.getElementById('selectedDate').value);
+          rec.sholat[name] = { ...(rec.sholat[name] || { done: true, mode: 'sendiri' }), done: true, photo: compressed };
+          saveData();
+          renderSholatAndKegiatan();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleKegiatan(idx, checked) {
+      const k = appData.customKegiatan[idx];
+      const rec = getDayRecord(document.getElementById('selectedDate').value);
+      rec.kegiatan[k] = checked;
+      saveData();
+      renderSholatAndKegiatan();
+    }
+
+    function addKegiatan() {
+      const val = document.getElementById('newKegiatanInput').value.trim();
+      if (!val) return;
+      appData.customKegiatan.push(val);
+      document.getElementById('newKegiatanInput').value = '';
+      saveData();
+      renderSholatAndKegiatan();
+    }
+
+    function setRekapPeriod(period) {
+      currentPeriod = period;
+      document.getElementById('btn-minggu').className = period === 'minggu' ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white' : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700';
+      document.getElementById('btn-bulan').className = period === 'bulan' ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white' : 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700';
+      renderRekap();
+    }
+
+    function renderRekap() {
+      const days = currentPeriod === 'minggu' ? 7 : 30;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - days + 1);
+      const cutoffStr = cutoff.toISOString().split('T')[0];
+
+      let sholat = 0, jamaah = 0, kegiatan = 0, poin = 0;
+      Object.entries(appData.records).forEach(([date, rec]) => {
+        if (date >= cutoffStr) {
+          SHOLAT_NAMES.forEach(s => {
+            if (rec.sholat[s]?.done) {
+              sholat++;
+              if (rec.sholat[s].mode === 'berjamaah') jamaah++;
+            }
+          });
+          Object.values(rec.kegiatan || {}).forEach(v => { if (v) kegiatan++; });
+          poin += calcDayPoints(rec);
+        }
+      });
+
+      document.getElementById('statSholat').textContent = sholat;
+      document.getElementById('statJamaah').textContent = jamaah;
+      document.getElementById('statKegiatan').textContent = kegiatan;
+      document.getElementById('statPoin').textContent = poin;
+
+      document.getElementById('certName').textContent = currentUser.nama;
+      document.getElementById('certKelas').textContent = `Kelas ${currentUser.kelas}`;
+      document.getElementById('certPeriod').textContent = currentPeriod === 'minggu' ? 'Mingguan (7 Hari Terakhir)' : 'Bulanan (30 Hari Terakhir)';
+
+      let rank = 'Pemula Semangat';
+      if (poin >= (currentPeriod === 'minggu' ? 400 : 1500)) rank = 'Emas — Bintang Madrasah';
+      else if (poin >= (currentPeriod === 'minggu' ? 200 : 750)) rank = 'Perak — Teladan Ibadah';
+      else if (poin >= (currentPeriod === 'minggu' ? 80 : 300)) rank = 'Perunggu — Siswa Rajin';
+      document.getElementById('certRank').textContent = `${rank} (${poin} Poin)`;
+    }
+
+    function kirimWaliKelas(tipe) {
+      let text = '';
+      if (tipe === 'harian') {
+        const date = document.getElementById('selectedDate').value;
+        const rec = getDayRecord(date);
+        const listSholat = SHOLAT_NAMES.map(s => {
+          const item = rec.sholat[s];
+          return `- ${s}: ${item?.done ? (item.mode === 'berjamaah' ? 'Berjamaah' : 'Sendiri') + (item.photo ? ' (+Foto)' : '') : 'Belum'}`;
+        }).join('\n');
+        text = `*LAPORAN MUTABAAH HARIAN*\nNama: ${currentUser.nama}\nKelas: ${currentUser.kelas}\nTanggal: ${date}\n\n*Sholat 5 Waktu:*\n${listSholat}\n\n*Poin Hari Ini:* ${calcDayPoints(rec)} poin\n\nWali Kelas: ${WALI_KELAS}\nMengetahui Kepala MTsN: ${KEPALA_MTSN}`;
+      } else {
+        text = `*REKAP MUTABAAH ${currentPeriod.toUpperCase()}*\nNama: ${currentUser.nama}\nKelas: ${currentUser.kelas}\nSholat Terlaksana: ${document.getElementById('statSholat').textContent}\nBerjamaah: ${document.getElementById('statJamaah').textContent}\nKegiatan Positif: ${document.getElementById('statKegiatan').textContent}\nTotal Poin: ${document.getElementById('statPoin').textContent}\nPredikat: ${document.getElementById('certRank').textContent}\n\nWali Kelas: ${WALI_KELAS}\nMengetahui Kepala MTsN: ${KEPALA_MTSN}`;
+      }
+      const wa = (currentUser.waWali || '').replace(/[^0-9]/g, '');
+      const url = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    function renderDoa() {
+      const q = (document.getElementById('searchDoa').value || '').toLowerCase();
+      document.getElementById('doaList').innerHTML = DOA_DATA
+        .filter(d => d.judul.toLowerCase().includes(q) || d.arti.toLowerCase().includes(q))
+        .map(d => `
+          <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100">
+            <h3 class="font-bold text-emerald-900">${d.judul}</h3>
+            <p class="font-arabic text-2xl text-right text-slate-800 my-2" dir="rtl">${d.arab}</p>
+            <p class="text-xs italic text-emerald-700">${d.latin}</p>
+            <p class="text-sm text-slate-600 mt-1">${d.arti}</p>
+          </div>
+        `).join('');
+    }
+
+    function setKisahFilter(kat) {
+      activeKisahFilter = kat;
+      document.querySelectorAll('.kfilter-btn').forEach(btn => btn.classList.remove('filter-active'));
+      document.getElementById('kbtn-' + kat).classList.add('filter-active');
+      renderKisah();
+    }
+
+    function renderKisah() {
+      const q = (document.getElementById('searchKisah').value || '').toLowerCase();
+      const filtered = DATA_KISAH.filter(item => {
+        const matchKat = activeKisahFilter === 'semua' || item.kategori === activeKisahFilter;
+        const matchQuery = item.nama.toLowerCase().includes(q) ||
+                           item.judul.toLowerCase().includes(q) ||
+                           item.ringkasan.toLowerCase().includes(q) ||
+                           item.hikmah.toLowerCase().includes(q);
+        return matchKat && matchQuery;
+      });
+
+      const container = document.getElementById('kisahContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm">Kisah tidak ditemukan.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <article class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 hover:border-emerald-300 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${item.kategori === 'nabi' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                ${item.kategori === 'nabi' ? 'Kisah Nabi' : 'Wali Allah'}
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">${item.nama}</h3>
+            <p class="text-xs font-semibold text-emerald-700 mb-2">${item.judul}</p>
+            <p class="text-sm text-slate-600 leading-relaxed">${item.ringkasan}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 bg-emerald-50/60 -mx-5 -mb-5 px-5 py-3 rounded-b-2xl">
+            <p class="text-xs font-bold text-emerald-900">Hikmah:</p>
+            <p class="text-xs text-emerald-800 mt-0.5">${item.hikmah}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderLinks() {
+      document.getElementById('linksContainer').innerHTML = SUMBER_HIKMAH.map(s => `
+        <a href="${s.url}" target="_blank" rel="noopener noreferrer"
+           class="block p-4 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+          <p class="text-sm font-bold text-slate-800 group-hover:text-emerald-700 flex items-center justify-between">
+            ${s.nama} <span class="text-xs">↗</span>
+          </p>
+          <p class="text-xs text-slate-500 mt-1">${s.deskripsi}</p>
+        </a>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('panel-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+      document.getElementById('tab-' + tab).classList.add('tab-active');
+    }
+
+    init();
+  </script>
+</body>
+</html>
