@@ -657,30 +657,38 @@
   const MUTABAAH_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzKIXwMMBVnNu3vCX0ec3G9Nb3X-b0qd_O6oTm9X9a1U2myQpV_zP8PPdGNIR-nQ-URzA/exec';
   const PIN_WALI_KELAS = '7070';
 
-  async function kirimRekapKeWaliKelas() {
-    const payload = {
-      nama: (window.currentStudentName || 'Siswa'),
-      kelas: 'Kelas 7A',
-      periode: (window.currentPeriodLabel || '7 Hari'),
-      totalSholat: Number(window.totalSholatVal || 0),
-      berjamaah: Number(window.berjamaahVal || 0),
-      kegiatan: Number(window.kegiatanVal || 0),
-      poinPeriode: Number(window.poinPeriodeVal || 0),
-      totalPoin: Number(window.totalPoinVal || 0)
-    };
+ async function kirimRekapKeWaliKelas() {
+  const teksBody = document.body.innerText || '';
+  const namaInput = document.querySelector('input[placeholder*="Nama"], input[id*="nama"], input[id*="Nama"]');
+  const nama = (namaInput?.value || window.currentStudentName || 'Siswa').trim();
 
-    try {
-      await fetch(MUTABAAH_ENDPOINT, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      alert('Rekap terkirim ke Wali Kelas (tanpa foto agar hemat memori).');
-    } catch (e) {
-      alert('Gagal mengirim rekap. Cek koneksi internet.');
-    }
+  const ambilAngka = (label) => {
+    const m = teksBody.match(new RegExp(label + '\\s*(\\d+)', 'i'));
+    return m ? Number(m[1]) : 0;
+  };
+
+  const payload = {
+    nama,
+    kelas: 'Kelas 7A',
+    periode: teksBody.includes('Bulanan') ? 'Bulanan (30 Hari)' : 'Mingguan (7 Hari)',
+    totalSholat: Number(window.totalSholatVal ?? ambilAngka('Total Sholat')),
+    berjamaah: Number(window.berjamaanVal ?? ambilAngka('Berjamaah')),
+    kegiatan: Number(window.kegiatanVal ?? ambilAngka('Kegiatan')),
+    poinPeriode: Number(window.poinPeriodeVal ?? ambilAngka('Poin Periode')),
+    totalPoin: Number(window.totalPoinVal ?? ambilAngka('Total Poin'))
+  };
+
+  try {
+    await fetch(MUTABAAN_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify(payload)
+    });
+    alert('Terkirim: ' + payload.nama + ' (' + payload.poinPeriode + ' poin)');
+  } catch (e) {
+    alert('Gagal kirim: ' + e.message);
   }
+}
 
   function bukaPanelWaliKelas() {
     const pin = prompt('Masukkan PIN Wali Kelas:');
