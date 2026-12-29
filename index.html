@@ -616,5 +616,109 @@
 
     init();
   </script>
+<!-- Tombol & Panel Wali Kelas -->
+<div style="margin:16px auto; max-width:960px; padding:0 16px;">
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" onclick="kirimRekapKeWaliKelas()"
+      style="padding:8px 14px; border-radius:8px; border:0; background:#0f766e; color:#fff; cursor:pointer;">
+      Kirim Rekap ke Wali Kelas
+    </button>
+    <button type="button" onclick="bukaPanelWaliKelas()"
+      style="padding:8px 14px; border-radius:8px; border:1px solid #0f766e; background:#fff; color:#0f766e; cursor:pointer;">
+      Panel Wali Kelas
+    </button>
+  </div>
+
+  <div id="panelWaliKelas" style="display:none; margin-top:12px; padding:14px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>Rekap 27 Siswa (Wali Kelas)</strong>
+      <button type="button" onclick="muatRekapWaliKelas()">Refresh</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="tabelRekapWaliKelas" style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr style="background:#e2e8f0; text-align:left;">
+            <th style="padding:6px;">Nama</th>
+            <th style="padding:6px;">Periode</th>
+            <th style="padding:6px;">Sholat</th>
+            <th style="padding:6px;">Berjamaah</th>
+            <th style="padding:6px;">Kegiatan</th>
+            <th style="padding:6px;">Poin Periode</th>
+            <th style="padding:6px;">Total Poin</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const MUTABAAH_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzKIXwMMBVnNu3vCX0ec3G9Nb3X-b0qd_O6oTm9X9a1U2myQpV_zP8PPdGNIR-nQ-URzA/exec';
+  const PIN_WALI_KELAS = '7070';
+
+  async function kirimRekapKeWaliKelas() {
+    const payload = {
+      nama: (window.currentStudentName || 'Siswa'),
+      kelas: 'Kelas 7A',
+      periode: (window.currentPeriodLabel || '7 Hari'),
+      totalSholat: Number(window.totalSholatVal || 0),
+      berjamaah: Number(window.berjamaahVal || 0),
+      kegiatan: Number(window.kegiatanVal || 0),
+      poinPeriode: Number(window.poinPeriodeVal || 0),
+      totalPoin: Number(window.totalPoinVal || 0)
+    };
+
+    try {
+      await fetch(MUTABAAH_ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      alert('Rekap terkirim ke Wali Kelas (tanpa foto agar hemat memori).');
+    } catch (e) {
+      alert('Gagal mengirim rekap. Cek koneksi internet.');
+    }
+  }
+
+  function bukaPanelWaliKelas() {
+    const pin = prompt('Masukkan PIN Wali Kelas:');
+    if (pin !== PIN_WALI_KELAS) {
+      alert('PIN salah.');
+      return;
+    }
+    document.getElementById('panelWaliKelas').style.display = 'block';
+    muatRekapWaliKelas();
+  }
+
+  async function muatRekapWaliKelas() {
+    const tbody = document.querySelector('#tabelRekapWaliKelas tbody');
+    tbody.innerHTML = '<tr><td colspan="7" style="padding:8px;">Memuat data...</td></tr>';
+    try {
+      const res = await fetch(MUTABAAH_ENDPOINT);
+      const json = await res.json();
+      const rows = json.rows || [];
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="padding:8px;">Belum ada rekap masuk.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${r.nama}</td>
+          <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${r.periode}</td>
+          <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${r.totalSholat}</td>
+          <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${r.berjamaah}</td>
+          <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${r.kegiatan}</td>
+          <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${r.poinPeriode}</td>
+          <td style="padding:6px; border-bottom:1px solid #e2e8f0;">${r.totalPoin}</td>
+        </tr>
+      `).join('');
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="7" style="padding:8px;">Gagal memuat rekap.</td></tr>';
+    }
+  }
+</script>
+
 </body>
 </html>
